@@ -1,0 +1,30 @@
+{
+  "name": "hallsofhell2",
+  "version": "1.0.0",
+  "description": "The Digital Home Website Project, known to me simply as the \"Halls of Hell Project,\" is a manifestation of the my personal & spiritual landscape, moving beyond the traditional limits of a portfolio or corporate profile. Its as close to a living digital space, structured into distinct \"rooms\" or chambers to reflect different parts of my inner life.",
+  "main": "script.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "serve": "http-server . -p 4173 -c-1 --silent",
+    "test": "playwright test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/erinofotherworld/HallsOfHell2.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/erinofotherworld/HallsOfHell2/issues"
+  },
+  "homepage": "https://github.com/erinofotherworld/HallsOfHell2#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "http-server": "^14.1.1"
+  }
+}
