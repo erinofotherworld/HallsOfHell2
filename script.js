@@ -172,14 +172,17 @@
 			const firstBtn = m.querySelector('button');
 			if(firstBtn) firstBtn.focus();
 		}
-		// try to show the next-event popup when present on this page
-		try { showNextEventPopupIfPresent(); } catch(e){ /* ignore if not present */ }
 		// try to show the site suggestion box (skips Introduction.html)
 		try { showSuggestionBoxIfAppropriate(); } catch(e){ /* ignore if not present */ }
-		// generate pagan calendar if container is present
-		try { generatePaganCalendar(); } catch(e){ /* ignore if not present */ }
-		// highlight current day on calendar tables when appropriate
-		try { highlightCalendarDays(); } catch(e){ /* ignore if not present */ }
+		// load the holidays/events archives (JSON), then build the calendar, the events table
+		// and the next-event popup. If the JSON can't be loaded, the page falls back to its
+		// built-in Sabbat list and the static events table, as before.
+		loadSiteData().then(function(){
+			try { renderEventsTableFromData(); } catch(e){ /* keep the static table */ }
+			try { showNextEventPopupIfPresent(); } catch(e){ /* ignore if not present */ }
+			try { generatePaganCalendar(); } catch(e){ /* ignore if not present */ }
+			try { highlightCalendarDays(); } catch(e){ /* ignore if not present */ }
+		});
 		// initialize animated Demon cursor (uses PNG/SVG fallback) — disabled on touch
 		try{ initAnimatedDemonCursor(); }catch(e){ /* ignore if not supported */ }
 		// initialize embedded audio player controls and resume logic
@@ -201,24 +204,18 @@ function generatePaganCalendar(){
 	const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 	const holoYear = year + 10000;
 
-	// Sabbat dates: month (0-based), day, name
-	const sabbats = [
-		{m: 1, d: 2, name: 'Imbolc'},
-		{m: 1, d: 15, name: 'Lupercalia'},
-		{m: 2, d: 20, name: 'Spring Equinox'},
-		{m: 3, d: 30, name: 'Walpurgisnacht'},
-		{m: 4, d: 1, name: 'Beltane'},
-		{m: 5, d: 21, name: 'Litha'},
-		{m: 7, d: 1, name: 'Lammas'},
-		{m: 8, d: 22, name: 'Mabon'},
-		{m: 9, d: 31, name: 'Samhain'},
-		{m: 11, d: 21, name: 'Yule'}
-	];
-
-	// Get sabbats for current month
+	// Markers for this month: the built-in Sabbats plus anything in holidays.json / events.json
 	const monthlySabbats = {};
-	sabbats.forEach(s => {
-		if(s.m === month) monthlySabbats[s.d] = s.name;
+	const firstOfMonth = new Date(year, month, 1);
+	const lastOfMonth = new Date(year, month + 1, 0);
+	collectOccurrences(firstOfMonth, lastOfMonth).forEach(function(it){
+		const from = it.start < firstOfMonth ? firstOfMonth : it.start;
+		const to = it.end > lastOfMonth ? lastOfMonth : it.end;
+		for(let d = new Date(from); d <= to; d.setDate(d.getDate() + 1)){
+			const day = d.getDate();
+			const list = monthlySabbats[day] || (monthlySabbats[day] = []);
+			if(list.indexOf(it.label) === -1) list.push(it.label);
+		}
 	});
 
 	// Create calendar table
@@ -264,7 +261,7 @@ function generatePaganCalendar(){
 		// Mark sabbats
 		if(monthlySabbats[day]){
 			td.className = 'event';
-			td.title = monthlySabbats[day];
+			td.title = monthlySabbats[day].join(' / ');
 		}
 
 		row.appendChild(td);
@@ -426,6 +423,181 @@ function autoSetActiveNav(){
 
 })();
 
+/* --- Holidays & events archive (holidays.json + events.json) --- */
+/* holidays.json: yearly holidays. Only "fixed" and "range" dates are placed on the calendar;
+   "approximate" and "floating" ones stay in the archive. An entry with "showOnCalendar": false is skipped.
+   events.json: one-off events with full dates (YYYY-MM-DD). Past events drop off automatically. */
+const SITE_DATA = { holidays: [], events: [], loaded: false };
+const MAX_TABLE_ROWS = 8;
+const MONTH_NAMES_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+/* Built-in Sabbats (month is 0-based). Add them to holidays.json later and these can go. */
+const BUILTIN_SABBATS = [
+	{m: 1, d: 2, name: 'Imbolc'},
+	{m: 1, d: 15, name: 'Lupercalia'},
+	{m: 2, d: 20, name: 'Spring Equinox'},
+	{m: 3, d: 30, name: 'Walpurgisnacht'},
+	{m: 4, d: 1, name: 'Beltane'},
+	{m: 5, d: 21, name: 'Litha'},
+	{m: 7, d: 1, name: 'Lammas'},
+	{m: 8, d: 22, name: 'Mabon'},
+	{m: 9, d: 31, name: 'Samhain'},
+	{m: 11, d: 21, name: 'Yule'}
+];
+
+function findEventsTable(){
+	const tables = Array.from(document.querySelectorAll('table'));
+	return tables.find(function(t){
+		const firstCell = t.querySelector('tr td');
+		if(!firstCell) return false;
+		return /Date\s*&\s*Time/i.test(firstCell.textContent);
+	}) || null;
+}
+
+function loadSiteData(){
+	// only pages with the calendar or the events table need the archives
+	if(!document.getElementById('pagan-calendar-container') && !findEventsTable()) return Promise.resolve();
+	function getJSON(url){
+		return fetch(url, { cache: 'no-cache' }).then(function(r){
+			if(!r.ok) throw new Error(url + ' ' + r.status);
+			return r.json();
+		});
+	}
+	try {
+		return Promise.all([
+			getJSON('holidays.json').catch(function(){ return null; }),
+			getJSON('events.json').catch(function(){ return null; })
+		]).then(function(res){
+			if(res[0] && Array.isArray(res[0].holidays)) SITE_DATA.holidays = res[0].holidays;
+			if(res[1] && Array.isArray(res[1].events)) SITE_DATA.events = res[1].events;
+			SITE_DATA.loaded = !!(res[0] || res[1]);
+		});
+	} catch(e){
+		return Promise.resolve();
+	}
+}
+
+function parseISODate(text){
+	const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(text || '').trim());
+	if(!m) return null;
+	return new Date(parseInt(m[1],10), parseInt(m[2],10) - 1, parseInt(m[3],10));
+}
+
+function ordinal(n){
+	const suffixes = ['th','st','nd','rd'];
+	const v = n % 100;
+	return n + (suffixes[(v - 20) % 10] || suffixes[v] || suffixes[0]);
+}
+
+/* "25th of December", "18-19th of July", "25th of December – 6th of January" */
+function formatDateText(start, end){
+	if(start.getTime() === end.getTime()) return ordinal(start.getDate()) + ' of ' + MONTH_NAMES_FULL[start.getMonth()];
+	if(start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()){
+		return start.getDate() + '-' + ordinal(end.getDate()) + ' of ' + MONTH_NAMES_FULL[start.getMonth()];
+	}
+	return ordinal(start.getDate()) + ' of ' + MONTH_NAMES_FULL[start.getMonth()] + ' – ' +
+		ordinal(end.getDate()) + ' of ' + MONTH_NAMES_FULL[end.getMonth()];
+}
+
+/* Everything dated that touches [fromDate, untilDate], as {start, end, label, kind}. "end" is the last day. */
+function collectOccurrences(fromDate, untilDate){
+	const out = [];
+	const from = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+	const y0 = from.getFullYear() - 1;
+	const y1 = untilDate.getFullYear() + 1;
+
+	function push(start, end, label, kind){
+		if(end < from || start > untilDate) return;
+		out.push({ start: start, end: end, label: label, kind: kind });
+	}
+
+	BUILTIN_SABBATS.forEach(function(s){
+		for(let y = y0; y <= y1; y++){
+			const d = new Date(y, s.m, s.d);
+			push(d, d, s.name, 'sabbat');
+		}
+	});
+
+	SITE_DATA.holidays.forEach(function(h){
+		if(!h || !h.name || !h.date || h.showOnCalendar === false) return;
+		const dt = h.date;
+		if(dt.type !== 'fixed' && dt.type !== 'range') return;
+		if(!dt.month || !dt.day) return;
+		for(let y = y0; y <= y1; y++){
+			const start = new Date(y, dt.month - 1, dt.day);
+			let end = start;
+			if(dt.type === 'range' && dt.endMonth && dt.endDay){
+				end = new Date(dt.endMonth < dt.month ? y + 1 : y, dt.endMonth - 1, dt.endDay);
+			}
+			push(start, end, h.name, 'holiday');
+		}
+	});
+
+	SITE_DATA.events.forEach(function(e){
+		if(!e || !e.title || !e.start) return;
+		const start = parseISODate(e.start);
+		if(!start) return;
+		const end = parseISODate(e.end || e.start) || start;
+		push(start, end, e.location ? e.title + ' — ' + e.location : e.title, 'event');
+	});
+
+	out.sort(function(a, b){ return a.start - b.start || a.end - b.end; });
+	return out;
+}
+
+/* Merge items that share the same dates ("Hexennacht / Walpurgisnacht") and drop exact duplicates. */
+function mergeSameDay(items){
+	const merged = [];
+	const byKey = {};
+	items.forEach(function(it){
+		const key = it.start.getTime() + '-' + it.end.getTime();
+		const hit = byKey[key];
+		if(!hit){
+			const copy = { start: it.start, end: it.end, labels: [it.label], kind: it.kind };
+			byKey[key] = copy;
+			merged.push(copy);
+		} else if(hit.labels.map(function(l){ return l.toLowerCase(); }).indexOf(it.label.toLowerCase()) === -1){
+			hit.labels.push(it.label);
+		}
+	});
+	return merged.map(function(m){
+		return { start: m.start, end: m.end, kind: m.kind, label: m.labels.join(' / ') };
+	});
+}
+
+/* Today's and upcoming items for the next 12 months, soonest first. */
+function getUpcomingItems(){
+	const now = new Date();
+	const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+	const until = new Date(now.getFullYear() + 1, now.getMonth(), now.getDate());
+	return mergeSameDay(collectOccurrences(today, until)).map(function(it){
+		it.ongoing = it.start < today && it.end >= today;
+		return it;
+	});
+}
+
+/* Rebuild the "Upcoming Events" table from the archives. The static rows stay if nothing loaded. */
+function renderEventsTableFromData(){
+	if(!SITE_DATA.loaded) return;
+	const table = findEventsTable();
+	if(!table) return;
+	const items = getUpcomingItems().slice(0, MAX_TABLE_ROWS);
+	if(!items.length) return;
+	const rows = Array.from(table.querySelectorAll('tr'));
+	const header = rows[0];
+	rows.slice(1).forEach(function(r){ r.remove(); });
+	items.forEach(function(it){
+		const tr = document.createElement('tr');
+		const tdDate = document.createElement('td');
+		tdDate.textContent = formatDateText(it.start, it.end);
+		const tdDetail = document.createElement('td');
+		tdDetail.textContent = it.label + (it.ongoing ? ' — happening now' : '');
+		tr.appendChild(tdDate);
+		tr.appendChild(tdDetail);
+		header.parentNode.appendChild(tr);
+	});
+}
+
 /* --- Next event detection & popup --- */
 function parseEventDate(text){
 	const months = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,sept:8,oct:9,nov:10,dec:11 };
@@ -457,17 +629,27 @@ function findUpcomingEventsFromTable(table){
 }
 
 function showNextEventPopupIfPresent(){
-	const tables = Array.from(document.querySelectorAll('table'));
-	const eventTable = tables.find(t => {
-		const firstCell = t.querySelector('tr td');
-		if(!firstCell) return false;
-		return /Date\s*&\s*Time/i.test(firstCell.textContent) || /Date & Time/i.test(firstCell.textContent);
-	});
+	const eventTable = findEventsTable();
 	if(!eventTable) return;
-	const events = findUpcomingEventsFromTable(eventTable);
-	if(!events.length) return;
-	const now = new Date();
-	const next = events.find(e => e.date >= now) || events[0];
+	let next;
+	if(SITE_DATA.loaded){
+		// holidays.json / events.json loaded: the first item is today's or the soonest upcoming one
+		const items = getUpcomingItems();
+		if(!items.length) return;
+		const it = items[0];
+		next = {
+			date: it.start,
+			detail: it.label + (it.ongoing ? ' — happening now' : ''),
+			dateText: formatDateText(it.start, it.end),
+			desc: formatDateText(it.start, it.end) + (it.start.getTime() === it.end.getTime() ? ' — ' + it.start.toDateString() : '')
+		};
+	} else {
+		// archives not available: fall back to reading the dates out of the table itself
+		const events = findUpcomingEventsFromTable(eventTable);
+		if(!events.length) return;
+		const now = new Date();
+		next = events.find(e => e.date >= now) || events[0];
+	}
 
 	// Show on every page load; do not suppress with localStorage.
 
@@ -476,7 +658,7 @@ function showNextEventPopupIfPresent(){
 	const header = document.createElement('h4');
 	header.textContent = 'Next Event: ' + next.detail;
 	const desc = document.createElement('p');
-	desc.textContent = `${next.dateText} — ${next.date.toDateString()}`;
+	desc.textContent = next.desc || `${next.dateText} — ${next.date.toDateString()}`;
 	const actions = document.createElement('div');
 	actions.className = 'popup-actions';
 	const viewBtn = document.createElement('button');
