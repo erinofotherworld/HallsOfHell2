@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "_readme": "Starter holidays archive for the Halls of Hell Digital Home. erin.celebration is Erin's own layer and is left blank on purpose, to be filled in her voice. tstMeaning appears only on Satanic Temple holidays and is kept separate from Erin's practice. verify:true means a date or detail still needs confirming. originStatus is one of: documented, modern, debated, unverified. date.type is one of: fixed, range, floating, approximate. The site calendar places only fixed and range dates; add \"showOnCalendar\": false to any entry to keep it in the archive but off the calendar.",
+  "holidays": [
+    {
+      "id": "lupercalia",
+      "name": "Lupercalia",
+      "tags": ["tst"],
+      "date": { "type": "fixed", "month": 2, "day": 15, "note": "February 13-14 are feast days leading up to it" },
+      "summary": "A winter festival with Roman roots, observed by the Satanic Temple as a day of bodily autonomy.",
+      "tstMeaning": "A celebration of bodily autonomy, sexual liberation, and reproduction; a 'hail yourself' day.",
+      "originStatus": "documented",
+      "originNote": "Based on the ancient Roman festival of the same name.",
+      "erin": { "status": "listed", "celebration": "" },
+      "sources": ["https://thesatanictemple.com/pages/holidays"],
+      "verify": false
+    },
+    {
+      "id": "hexennacht",
+      "name": "Hexennacht",
+      "tags": ["tst"],
+      "date": { "type": "fixed", "month": 4, "day": 30 },
+      "summary": "The Satanic Temple's version of Walpurgis Night, held as a solemn remembrance.",
+      "tstMeaning": "An occasion honoring people who fell victim to superstition and pseudoscience, such as witch hunts, the Satanic Panic, and other injustices.",
+      "originStatus": "modern",
+      "originNote": "A modern Satanic Temple holiday drawing on the German Walpurgisnacht tradition.",
+      "erin": { "status": "listed", "celebration": "" },
+      "sources": ["https://lunartiger.github.io/tome/holidays", "https://ctmirror.org/2024/05/02/ccsu-dei-religion-nonbelievers/"],
+      "verify": false
+    },
+    {
+      "id": "unveiling-day",
+      "name": "Unveiling Day",
+      "tags": ["tst"],
+      "date": { "type": "fixed", "month": 7, "day": 25 },
+      "summary": "Marks the day the Satanic Temple unveiled its Baphomet statue in Detroit in 2015.",
+      "tstMeaning": "Observed as a milestone in Satanic history, the start of the new Satanic era.",
+      "originStatus": "modern",
+      "originNote": "Commemorates the July 25, 2015 unveiling in Detroit.",
+      "erin": { "status": "listed", "celebration": "" },
+      "sources": ["https://thesatanictemple.com/pages/holidays"],
+      "verify": false
+    },
+    {
+      "id": "halloween",
+      "name": "Halloween",
+      "tags": ["tst"],
+      "date": { "type": "fixed", "month": 10, "day": 31 },
+      "summary": "One of the Satanic Temple's five holidays.",
+      "tstMeaning": null,
+      "originStatus": "debated",
+      "originNote": "Often linked to Samhain; how direct that connection is remains debated.",
+      "erin": { "status": "listed", "celebration": "" },
+      "sources": ["https://thesatanictemple.com/pages/holidays"],
+      "verify": true
+    },
+    {
+      "id": "sol-invictus",
+      "name": "Sol Invictus",
+      "tags": ["tst"],
+      "date": { "type": "fixed", "month": 12, "day": 25 },
+      "summary": "A Roman sun festival tied to December 25, observed by the Satanic Temple.",
+      "tstMeaning": null,
+      "originStatus": "documented",
+      "originNote": "Roman festival of the Unconquered Sun.",
+      "erin": { "status": "listed", "celebration": "" },
+      "sources": ["https://thesatanictemple.com/pages/holidays"],
+      "verify": true
+    },
+    {
+      "id": "krampusnacht",
+      "name": "Krampusnacht",
+      "tags": ["alpine-folk", "dark-winter"],
+      "date": { "type": "fixed", "month": 12, "day": 5, "note": "Eve of St. Nicholas Day (December 6)" },
+      "summary": "Krampus figures in fur and fearsome masks parade through towns, mostly in Austria, Bavaria, South Tyrol, and Slovenia.",
+      "originStatus": "debated",
+      "originNote": "Often described as pre-Christian, but its origins remain largely mysterious and it is tied to St. Nicholas Day.",
+      "erin": { "status": "listed", "celebration": "" },
+      "sources": [
+        "https://www.austria.info/en-gb/inspiration/raucous-traditions",
+        "https://akumuink.com/blogs/news/krampusnacht-and-perchten-runs-dark-winter-traditions-of-the-alps",
+        "https://blogs.loc.gov/folklife/2025/12/krampus-origins-and-development-of-a-winter-devil/"
+      ],
+      "verify": false
+    },
+    {
+      "id": "rauhnaechte",
+      "name": "Rauhnächte (the Smoke Nights)",
+      "tags": ["alpine-folk", "dark-winter"],
+      "date": {
+        "type": "range", "month": 12, "day": 25, "endMonth": 1, "endDay": 6,
+        "note": "Three to twelve nights depending on region. St Thomas Night (December 20-21) is a fortune-telling night just before."
+      },
+      "summary": "Nights between Christmas and Epiphany when the Wild Hunt is said to ride. Customs include smudging homes and stables with incense and not hanging laundry.",
+      "originStatus": "debated",
+      "originNote": "Rooted in Germanic folk belief; the exact age of the customs is hard to prove.",
+      "erin": { "status": "listed", "celebration": "" },
+      "sources": ["https://www.austria.info/en/inspiration/raucous-traditions/"],
+      "verify": false
+    },
+    {
+      "id": "perchten-runs",
+      "name": "Perchten Runs",
+      "tags": ["alpine-folk", "dark-winter"],
+      "date": {
+        "type": "approximate",
+        "note": "Late December to early January, especially during the Rauhnächte. Some regions hold processions at Epiphany."
+      },
+      "summary": "Costumed processions of Perchten figures, meant to drive winter away.",
+      "originStatus": "debated",
+      "originNote": "Sometimes compared to older masked winter customs; direct continuity is hard to prove.",
+      "erin": { "status": "listed", "celebration": "" },
+      "sources": [
+        "https://akumuink.com/blogs/news/krampusnacht-and-perchten-runs-dark-winter-traditions-of-the-alps",
+        "https://blogs.loc.gov/folklife/2025/12/krampus-origins-and-development-of-a-winter-devil/"
+      ],
+      "verify": true
+    },
+    {
+      "id": "frau-perchta",
+      "name": "Frau Perchta",
+      "tags": ["alpine-folk", "dark-winter"],
+      "date": {
+        "type": "floating",
+        "rule": "last three Thursdays before December 25",
+        "note": "Confirm whether December 24 counts when it falls on a Thursday."
+      },
+      "summary": "A folklore figure of Germany and Austria, called the 'Witch of Christmas', who rewards the tidy and punishes the lazy.",
+      "originStatus": "debated",
+      "originNote": "Popular sources claim origins long before Christianity; that is difficult to verify.",
+      "erin": { "status": "listed", "celebration": "" },
+      "sources": ["https://www.farmersalmanac.com/scary-christmas-characters"],
+      "verify": true
+    },
+    {
+      "id": "mari-lwyd",
+      "name": "Mari Lwyd",
+      "tags": ["welsh-folk", "dark-winter"],
+      "date": {
+        "type": "approximate",
+        "note": "Winter season around Christmas and the New Year; dates vary by place."
+      },
+      "summary": "A Welsh tradition in which a hooded horse skull and companions go door to door, challenge households to a rhyming contest, and are welcomed in with food and drink.",
+      "originStatus": "debated",
+      "originNote": "May have pre-Christian origins; likely connected to the practice of wassailing.",
+      "erin": { "status": "listed", "celebration": "" },
+      "sources": [
+        "https://www.interfaithamerica.org/article/folkloric-beings-winter/",
+        "https://www.farmersalmanac.com/scary-christmas-characters"
+      ],
+      "verify": true
+    },
+    {
+      "id": "belsnickel",
+      "name": "Belsnickel",
+      "tags": ["german-folk", "dark-winter"],
+      "date": { "type": "approximate", "note": "Christmas season; exact dates to confirm." },
+      "summary": "A winter figure from German-speaking lands, in the same family as Krampus and Perchta, carried abroad by emigrants.",
+      "originStatus": "unverified",
+      "erin": { "status": "listed", "celebration": "" },
+      "sources": ["https://www.farmersalmanac.com/scary-christmas-characters"],
+      "verify": true
+    },
+    {
+      "id": "day-of-the-dead",
+      "name": "Day of the Dead",
+      "showOnCalendar": false,
+      "tags": ["ancestor"],
+      "date": { "type": "range", "month": 11, "day": 1, "endMonth": 11, "endDay": 2 },
+      "summary": "A Mexican tradition honoring ancestors, with Indigenous roots and a Catholic overlay.",
+      "originStatus": "documented",
+      "originNote": "A blend of Indigenous and Catholic traditions.",
+      "erin": {
+        "status": "attended",
+        "celebration": "",
+        "note": "Attended in San Diego to honor ancestors and community spirit. Not hosting it, because of its Indigenous and Catholic roots against the site's rules."
+      },
+      "sources": [],
+      "verify": false
+    }
+  ]
+}
